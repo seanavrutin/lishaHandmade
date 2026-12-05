@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Category, SaleItem } from '@shared/types';
 import { addonCount, buildProductLines, type CartLine } from '../cart/cart';
-import type { SaleData } from '../data';
 import { formatPrice } from '../lib/format';
 import { ProductImage, Stepper } from './ui';
 
 interface Props {
-  sale: SaleData;
-  linesFor: (productId: string) => CartLine[];
-  setLines: (productId: string, lines: CartLine[]) => void;
+  items: SaleItem[];
+  /** productId -> quantity already sold, for the stock line. */
+  sold?: Record<string, number>;
+  /**
+   * Without these the cards are a read-only menu (catalog shown when no event is open):
+   * no prices, quantities or stock, because each event sets its own.
+   */
+  linesFor?: (productId: string) => CartLine[];
+  setLines?: (productId: string, lines: CartLine[]) => void;
   /** Admin manual orders ignore stock limits. */
   ignoreStock?: boolean;
   /** Sticky category tabs; `tabsTop` is the Tailwind top offset under the sticky header. */
@@ -17,8 +22,8 @@ interface Props {
 }
 
 /** Product cards grouped by category, with optional sticky category tabs that follow the scroll. */
-export default function ProductPicker({ sale, linesFor, setLines, ignoreStock, tabs, tabsTop = 'top-14' }: Props) {
-  const items = [...sale.items].sort((a, b) => a.sort - b.sort);
+export default function ProductPicker({ items: unsorted, sold = {}, linesFor, setLines, ignoreStock, tabs, tabsTop = 'top-14' }: Props) {
+  const items = [...unsorted].sort((a, b) => a.sort - b.sort);
   const categories = [...new Set(items.map((i) => i.category))] as Category[];
   const [active, setActive] = useState<Category>(categories[0]);
   const sections = useRef(new Map<Category, HTMLElement>());
@@ -77,19 +82,39 @@ export default function ProductPicker({ sale, linesFor, setLines, ignoreStock, t
           <h2 className="font-display text-2xl">{category}</h2>
           {items
             .filter((i) => i.category === category)
-            .map((item) => (
-              <ProductCard
-                key={item.productId}
-                item={item}
-                specialBadge={!!item.special}
-                lines={linesFor(item.productId)}
-                left={item.maxQty == null || ignoreStock ? null : Math.max(item.maxQty - (sale.sold[item.productId] ?? 0), 0)}
-                onChange={(lines) => setLines(item.productId, lines)}
-              />
-            ))}
+            .map((item) =>
+              linesFor && setLines ? (
+                <ProductCard
+                  key={item.productId}
+                  item={item}
+                  specialBadge={!!item.special}
+                  lines={linesFor(item.productId)}
+                  left={item.maxQty == null || ignoreStock ? null : Math.max(item.maxQty - (sold[item.productId] ?? 0), 0)}
+                  onChange={(lines) => setLines(item.productId, lines)}
+                />
+              ) : (
+                <MenuCard key={item.productId} item={item} />
+              ),
+            )}
         </section>
       ))}
     </div>
+  );
+}
+
+/** Read-only card for the catalog menu: photo, name, description and add-ons, without prices. */
+function MenuCard({ item }: { item: SaleItem }) {
+  return (
+    <article className="flex gap-3 rounded-2xl bg-surface/80 p-3 shadow-sm ring-1 ring-line">
+      <ProductImage src={item.imageUrl} category={item.category} className="h-24 w-24 shrink-0 rounded-xl" />
+      <div className="min-w-0 flex-1">
+        <h3 className="font-semibold leading-snug">{item.name}</h3>
+        {item.description && <p className="mt-0.5 text-sm text-muted">{item.description}</p>}
+        {item.addons.length > 0 && (
+          <p className="mt-2 text-xs text-muted">אפשר להוסיף {item.addons.map((a) => a.name).join(' / ')}</p>
+        )}
+      </div>
+    </article>
   );
 }
 

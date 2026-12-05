@@ -62,7 +62,8 @@ export default function ManualOrder() {
       />
 
       <ProductPicker
-        sale={sale}
+        items={sale.items}
+        sold={sale.sold}
         ignoreStock
         linesFor={(pid) => lines.filter((l) => l.productId === pid)}
         setLines={(pid, productLines) => setLines((prev) => replaceProductLines(prev, pid, productLines))}

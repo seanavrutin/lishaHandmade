@@ -116,6 +116,8 @@ export const mockApi: DataApi = {
     return delay(sale ?? null);
   },
 
+  listMenu: () => delay(db.products.filter((p) => p.active).sort((a, b) => a.sort - b.sort)),
+
   async createOrder(req) {
     await delay(null, 400);
     return insertOrder(req, true);

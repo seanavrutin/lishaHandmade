@@ -19,7 +19,7 @@ export default function Settings() {
 
   if (!settings) return <Loading />;
 
-  const set = (key: keyof SiteSettings, value: string) => {
+  const set = <K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) => {
     setSettings({ ...settings, [key]: value });
     setSaved(false);
   };
@@ -78,6 +78,18 @@ export default function Settings() {
         <Field label="טקסט">
           <textarea className={inputClass} rows={2} value={settings.closedText} onChange={(e) => set('closedText', e.target.value)} />
         </Field>
+        <label className="flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+            checked={settings.showMenuWhenClosed}
+            onChange={(e) => set('showMenuWhenClosed', e.target.checked)}
+          />
+          <span>
+            להציג את התפריט מתחת להודעה
+            <span className="block text-sm text-muted">כל המוצרים הפעילים, בלי מחירים</span>
+          </span>
+        </label>
         <Button onClick={save} className="w-full py-3">
           {saved ? '✓ נשמר' : 'שמירה'}
         </Button>

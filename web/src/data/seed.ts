@@ -84,6 +84,7 @@ export const seedSettings: SiteSettings = {
   terms: '',
   closedTitle: 'ההזמנות נסגרו',
   closedText: 'הזמנות למכירה הבאה ייפתחו ביום ראשון',
+  showMenuWhenClosed: true,
 };
 
 /** Next occurrence of `weekday` (0 = Sunday) at `hour`:00 local time, strictly in the future. */

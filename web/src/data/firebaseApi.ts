@@ -151,6 +151,13 @@ export const firebaseApi: DataApi = {
     );
   },
 
+  // Filtered in the query because the rules let customers read active products only.
+  // Sorted here rather than with orderBy, which would need a composite index.
+  async listMenu() {
+    const snap = await getDocs(query(collection(db, 'products'), where('active', '==', true)));
+    return snap.docs.map((d) => ({ ...(d.data() as Product), id: d.id })).sort((a, b) => a.sort - b.sort);
+  },
+
   createOrder: (req) => callCreateOrder(req),
 
   getAdmin() {

@@ -101,6 +101,11 @@ export default function Home() {
           !loading && (
             <div className="rounded-3xl bg-surface p-6 text-center ring-1 ring-line">
               <ClosedNotice heading="h2" />
+              {settings?.showMenuWhenClosed && (
+                <Link to="/order" className={buttonClass('primary', 'mt-5')}>
+                  לתפריט ←
+                </Link>
+              )}
             </div>
           )
         )}

@@ -102,6 +102,8 @@ export interface SiteSettings {
   /** Heading and text customers see when no event is open. */
   closedTitle: string;
   closedText: string;
+  /** Show the catalog (without prices) on the order page when no event is open. */
+  showMenuWhenClosed: boolean;
 }
 
 /** Payload sent by the client to the createOrder function. Prices are recomputed on the server. */

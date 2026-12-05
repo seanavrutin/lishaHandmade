@@ -34,6 +34,8 @@ export interface DataApi {
   // Public
   getSettings(): Promise<SiteSettings>;
   getOpenSale(): Promise<SaleData | null>;
+  /** Active catalog products, for the menu shown when no event is open. */
+  listMenu(): Promise<Product[]>;
   createOrder(req: CreateOrderRequest): Promise<CreateOrderResponse>;
 
   // Admin auth
